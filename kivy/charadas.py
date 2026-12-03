@@ -18,7 +18,6 @@ PALABRAS = {
   "Acciones": ['Correr', "Nadar", "Dormir", "Trotar", "Volar"]
 }
 
-
 class BotonPantalla(Button):
     def __init__(self, pantalla_actual, destino, direccion, **kwargs):
         super().__init__(**kwargs)
@@ -34,6 +33,8 @@ class BotonPantalla(Button):
 class PantallaPrincipal(Screen):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        
+        layout_principal = BoxLayout(orientation = "vertical", spacing = 10, padding = [24, 40, 24, 30])
         
         # fondo
         with layout_principal.canvas.before:
@@ -102,7 +103,7 @@ class PantallaPrincipal(Screen):
         )
         
         # layouts
-        layout_principal = BoxLayout(orientation = "vertical", spacing = 10, padding = [24, 40, 24, 30])
+        
         layout_botones = BoxLayout(orientation="vertical", spacing=10, size_hint_y = 0.45)
         
         layout_botones.add_widget(btn1)
@@ -140,8 +141,9 @@ class PantallaJuego(Screen):
             self.rectangulo = Rectangle(size=contenedor.size, pos=contenedor.pos)
             contenedor.bind(size=self.actualizar_rectangulo, pos=self.actualizar_rectangulo)
         
+        
         self.etiqueta_categoria = Label(
-            text="", 
+            text="Categoria", 
             font_size=15, 
             bold=True, 
             color=(0.7, 0.7, 0.9, 1),
@@ -149,7 +151,7 @@ class PantallaJuego(Screen):
         )
         
         self.etiqueta_palabra = Label(
-            text="", 
+            text="Palabra", 
             font_size=26, 
             bold=True, 
             color=(1, 1, 1, 1),
@@ -157,9 +159,13 @@ class PantallaJuego(Screen):
             halign= 'center',
             valign= 'middle'
         )
+        self.etiqueta_palabra.bind(size=self.etiqueta_palabra.setter('text_size'))
         
         btn_pasar = Button(text="Pasar", font_size=15, background_normal='', background_color=(0.2, 0.7, 0.3, 1))
         btn_acierto = Button(text="Adivinado", font_size=15, background_normal='', background_color=(0.2, 0.7, 0.3, 1))
+        
+        btn_pasar.bind(on_press=self.siguiente_palabra)
+        btn_acierto.bind(on_press=self.sumar_puntos)
         
         contenedor_botones.add_widget(btn_pasar)
         contenedor_botones.add_widget(btn_acierto)
@@ -202,20 +208,73 @@ class SegundaPantalla(Screen):
     def __init__(self, **kwargs):
         super().__init__(**kwargs) 
 
-        layout_botones = BoxLayout(orientation="vertical", spacing=10, padding = [24, 40, 24, 30], size_hint_y = 0.45)
         layout_principal = BoxLayout(orientation = "vertical", spacing = 10, padding = [24, 40, 24, 30])
-        with layout_principal.canvas.before:
-            Color(0.08, 0.08, 0.12, 1)
-            self.rectangulo = Rectangle(size=Window.size, pos=self.pos)
-            #contenedor.bind()
-
-        contenedor = BoxLayout(orientation = "vertical", spacing = 10, padding = [24, 40, 24, 30])
-        layout = BoxLayout()
         
-        btn1 = BotonPantalla(self, destino='menu', direccion='right', text='volver')
-        layout_botones.add_widget(btn1)
-        self.add_widget(layout_botones) 
+        # elementos de pantalla
+        titulo = Label(
+            text="FIN DE LA RONDA", 
+            font_size=24, 
+            bold=True, 
+            color=(1, 0.8, 0.2, 1),
+            size_hint_y=0.2, 
+            halign= 'center',
+            valign= 'middle'
+        )
+        
+        self.etiqueta_puntaje = Label(
+            text="Palabra", 
+            font_size=18, 
+            bold=True, 
+            color=(1, 1, 1, 1),
+            size_hint_y=0.2, 
+            halign= 'center',
+            valign= 'middle'
+        )
+        
+        self.etiqueta_mensaje = Label(
+            text="Palabra", 
+            font_size=15, 
+            bold=True, 
+            color=(0.4, 0.2, 0.8, 1),
+            size_hint_y=0.35, 
+            halign= 'center',
+            valign= 'middle'
+        )
+        
+        btn1 = BotonPantalla(
+            pantalla_actual=self, 
+            destino='menu', 
+            direccion='left', 
+            text='Volver al menú',
+            font_size= 16,
+            bold=True,
+            background_normal='',
+            background_color=(0.4, 0.2, 0.8, 1),
+            size_hint_y=0.13
+        )  
+        
+        # fondo
+        with layout_principal.canvas.before:
+            Color(0.12, 0.12, 0.18, 1)
+            self.rectangulo = Rectangle(size=layout_principal.size, pos=layout_principal.pos)
+            layout_principal.bind(size=self.actualizar_rectangulo, pos=self.actualizar_rectangulo)
 
+        self.add_widget(layout_principal) 
+        
+    def actualizar_rectangulo(self, instancia, valor):
+        self.rectangulo.size = instancia.size
+        self.rectangulo.pos = instancia.pos
+        
+    def mostrar_resultado(self, puntaje):
+        self.etiqueta_puntaje.text = f"Puntaje: {puntaje}"
+        
+        if puntaje >= 4:
+            self.etiqueta_puntaje.text = 'Muy bueno! ¡Eres un maestro de las charadas!'
+        elif puntaje >= 2:
+            self.etiqueta_mensaje.text = '¡Buen trabajo! ¡Sigue practicando!'
+        else: 
+            self.etiqueta_mensaje.text = '¡No te desanimes! ¡La práctica hace al maestro!'
+    
 class MyApp(App):
     def build(self):
         admin_pantallas = ScreenManager()
