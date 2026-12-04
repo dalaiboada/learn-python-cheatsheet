@@ -4,7 +4,8 @@ from mapmanager import Mapmanager
 class Game(ShowBase):
     def __init__(self):
         ShowBase.__init__(self)
-        self.land = Mapmanager() #crear un mapa
+        self.land = Mapmanager()
+        self.land.loadLand("land4.txt")
         base.camLens.setFov(90)
 
 game = Game()
